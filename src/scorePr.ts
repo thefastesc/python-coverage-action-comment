@@ -13,7 +13,7 @@ function title(): string {
 export async function publishMessage(pr: number, message: string): Promise<void> {
   const TITLE = title()
   const body = TITLE.concat(message)
-  core.summary.addRaw(body).write()
+  await core.summary.addRaw(body).write()
 
   const postComment = core.getInput('postComment') !== 'false'
   if (!postComment) {
@@ -21,7 +21,8 @@ export async function publishMessage(pr: number, message: string): Promise<void>
     return
   }
 
-  const allComments = await octokit.paginate(octokit.rest.issues.listComments, {
+  const client = octokit()
+  const allComments = await client.paginate(client.rest.issues.listComments, {
     ...context.repo,
     issue_number: pr,
     per_page: 100
@@ -29,14 +30,14 @@ export async function publishMessage(pr: number, message: string): Promise<void>
   const exist = allComments.find(comment => comment.body?.startsWith(TITLE))
 
   if (exist) {
-    await octokit.rest.issues.updateComment({
+    await client.rest.issues.updateComment({
       ...context.repo,
       issue_number: pr,
       comment_id: exist.id,
       body
     })
   } else {
-    await octokit.rest.issues.createComment({
+    await client.rest.issues.createComment({
       ...context.repo,
       issue_number: pr,
       body
@@ -47,7 +48,7 @@ export async function publishMessage(pr: number, message: string): Promise<void>
 export async function scorePr(filesCover: FilesCoverage): Promise<boolean> {
   core.startGroup('Results')
 
-  const sha = context.payload.pull_request?.head.sha.slice(0, 7) ?? 'unknown'
+  const sha = context.payload.pull_request?.head?.sha?.slice(0, 7) ?? 'unknown'
   const {body, passOverall} = buildCommentBody(filesCover, sha)
 
   const coverAll = toPercent(filesCover.averageCover.ratio)

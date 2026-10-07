@@ -24,16 +24,22 @@ export type FilesCoverage = {
   sources: string[]
 }
 
+// Unset or invalid thresholds default to 0 instead of NaN (which would fail every comparison)
+function thresholdInput(name: string): number {
+  const value = parseFloat(core.getInput(name))
+  return Number.isFinite(value) ? value : 0
+}
+
 export function parseCoverageReport(report: string, files: CommitsComparison): FilesCoverage {
-  const threshAll = parseFloat(core.getInput('thresholdAll'))
+  const threshAll = thresholdInput('thresholdAll')
   const avgCover = parseAverageCoverage(report, threshAll)
 
   const sourceDirInput = core.getInput('sourceDir')
   const sources: string[] = sourceDirInput ? [sourceDirInput] : parseSources(report)
-  const threshModified = parseFloat(core.getInput('thresholdModified'))
+  const threshModified = thresholdInput('thresholdModified')
   const modifiedCover = parseFilesCoverage(report, sources, files.modifiedFiles, threshModified)
 
-  const threshNew = parseFloat(core.getInput('thresholdNew'))
+  const threshNew = thresholdInput('thresholdNew')
   const newCover = parseFilesCoverage(report, sources, files.newFiles, threshNew)
   return {averageCover: avgCover, newCover, modifiedCover, sources}
 }
@@ -51,13 +57,16 @@ export function parseFilesCoverage(
   const coverages = files?.map(file => {
     // Try matching the full path first (filename already contains the source prefix),
     // then fall back to stripping each source prefix for reports that omit it.
-    const candidates = [file, ...sources.map(source => file.replace(`${source}/`, ''))]
+    const candidates = [
+      file,
+      ...sources.filter(source => file.startsWith(`${source}/`)).map(source => file.slice(source.length + 1))
+    ]
     let cover = -1
     for (const candidate of candidates) {
       const fileName = escapeRegExp(candidate)
       const lineRegex = new RegExp(`^.*filename="${fileName}".*$`, 'gm')
       const lineMatches = [...report.matchAll(lineRegex)]
-      const coverRegex = new RegExp('line-rate="(?<cover>[0-9]+.?[0-9]*)"')
+      const coverRegex = /line-rate="(?<cover>[0-9]+(?:\.[0-9]*)?)"/
       for (const lineMatch of lineMatches) {
         const coverMatch = lineMatch[0].match(coverRegex)
         if (coverMatch?.groups) {
@@ -109,7 +118,8 @@ export function parseAverageCoverage(report: string, threshold: number): Average
     if (totalMatch?.groups && coveredMatch?.groups && ratioMatch?.groups) {
       const total = parseFloat(totalMatch.groups['total'])
       const covered = parseFloat(coveredMatch.groups['covered'])
-      const ratio = covered / total
+      // An empty report (0 lines) has nothing uncovered; avoid a NaN ratio
+      const ratio = total > 0 ? covered / total : parseFloat(ratioMatch.groups['ratio'])
       result = {ratio, covered, threshold, total, pass: ratio >= threshold}
     }
   }

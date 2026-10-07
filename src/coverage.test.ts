@@ -1,4 +1,5 @@
-import {parseFilesCoverage, parseSources, parseAverageCoverage} from './coverage'
+import * as core from '@actions/core'
+import {parseCoverageReport, parseFilesCoverage, parseSources, parseAverageCoverage} from './coverage'
 import fs from 'fs'
 
 jest.mock('@actions/core', () => ({
@@ -133,5 +134,36 @@ describe('coverage parsing', () => {
     expect(parsed![0]).toMatchObject({file: 'package1/coverage.ts', cover: 0.99, pass: true})
     expect(parsed![1]).toMatchObject({file: 'package2/format.ts', cover: 0.88, pass: true})
     expect(parsed![2]).toMatchObject({file: 'package3/main.ts', cover: 0, pass: false})
+  })
+
+  it('does not treat any character as the decimal separator in line-rate', () => {
+    const report = '<class filename="foo.py" line-rate="0x99" name="foo.py">'
+    expect(parseFilesCoverage(report, [], ['foo.py'], 0.5)).toHaveLength(0)
+  })
+
+  it('only strips a source when it is a prefix of the file path', () => {
+    // "src/" appears mid-path; it must not be stripped to "lib/foo.py"
+    const report = '<class filename="lib/foo.py" line-rate="1" name="foo.py">'
+    expect(parseFilesCoverage(report, ['src'], ['lib/src/foo.py'], 0.5)).toHaveLength(0)
+    expect(parseFilesCoverage(report, ['src'], ['src/lib/foo.py'], 0.5)).toEqual([
+      {file: 'src/lib/foo.py', cover: 1, pass: true}
+    ])
+  })
+
+  it('does not produce a NaN ratio for a report with no lines', () => {
+    const report = '<coverage line-rate="1" lines-valid="0" lines-covered="0" branches-covered="0" branches-valid="0">'
+    const parsed = parseAverageCoverage(report, 0.8)
+    expect(parsed.ratio).toBe(1)
+    expect(parsed.pass).toBe(true)
+  })
+
+  it('defaults unset thresholds to 0 instead of NaN', () => {
+    ;(core.getInput as jest.Mock).mockReturnValue('')
+    const report = fs.readFileSync(coverageFilePathV1, 'utf8')
+    const parsed = parseCoverageReport(report, {newFiles: ['src/main.ts'], modifiedFiles: ['src/coverage.ts']})
+    expect(parsed.averageCover.threshold).toBe(0)
+    expect(parsed.averageCover.pass).toBe(true)
+    expect(parsed.newCover).toEqual([{file: 'src/main.ts', cover: 0, pass: true}])
+    expect(parsed.modifiedCover).toEqual([{file: 'src/coverage.ts', cover: 0.99, pass: true}])
   })
 })

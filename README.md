@@ -21,7 +21,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run tests with coverage
         run: pytest --cov-report xml:coverage.xml --cov=src
@@ -66,7 +66,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run tests with coverage
         run: pytest --cov=src --cov-report xml:coverage.xml
@@ -121,7 +121,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run tests with coverage
         run: pytest --cov=src --cov-report xml:coverage.xml

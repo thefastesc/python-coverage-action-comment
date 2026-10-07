@@ -2,9 +2,8 @@ import {Coverage} from './coverage'
 import {markdownTable} from 'markdown-table'
 import * as core from '@actions/core'
 
-const passIcon = core.getInput('passIcon') || '🟢'
-const failIcon = core.getInput('failIcon') || '🔴'
-const passOrFailIndicator = (predicate: boolean): string => (predicate ? passIcon : failIcon)
+const passOrFailIndicator = (predicate: boolean): string =>
+  predicate ? core.getInput('passIcon') || '🟢' : core.getInput('failIcon') || '🔴'
 
 export function toPercent(value: number): string {
   return `${(100 * value).toFixed()}%`
@@ -21,10 +20,9 @@ export function formatFilesTable(
     [
       [fileLabel, 'Cover'],
       ...cover.map(coverFile => {
-        const coverPrecent = `${(coverFile.cover * 100).toFixed()}%`
         const indicator = passOrFailIndicator(coverFile.pass)
-        const formatedFile = coverFile.file.replace(/_/g, '\\_')
-        return [`${indicator} ${formatedFile}`, coverPrecent]
+        const formattedFile = coverFile.file.replace(/_/g, '\\_')
+        return [`${indicator} ${formattedFile}`, toPercent(coverFile.cover)]
       }),
       [`${averageIndicator} **TOTAL**`, `**${toPercent(totalRatio)}**`]
     ],
@@ -32,4 +30,3 @@ export function formatFilesTable(
   )
   return {coverTable, pass}
 }
-// touch

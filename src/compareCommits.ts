@@ -8,8 +8,9 @@ export type CommitsComparison = {
 
 export async function compareCommits(pr: number): Promise<CommitsComparison> {
   const {owner, repo} = context.repo
+  const client = octokit()
 
-  const files = await octokit.paginate(octokit.rest.pulls.listFiles, {
+  const files = await client.paginate(client.rest.pulls.listFiles, {
     owner,
     repo,
     pull_number: pr,

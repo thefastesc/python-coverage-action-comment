@@ -31,6 +31,14 @@ inputs:
     required: false
     description: post a comment on the PR in addition to the job summary. set to false to only write the job summary, e.g. in large matrix workflows to avoid comment spam
     default: 'true'
+  passIcon:
+    required: false
+    description: icon shown next to files that meet the threshold
+    default: '🟢'
+  failIcon:
+    required: false
+    description: icon shown next to files that do not meet the threshold
+    default: '🔴'
 runs:
   using: 'node24'
   main: 'dist/index.js'

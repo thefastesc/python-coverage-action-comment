@@ -28,9 +28,8 @@ async function run(): Promise<void> {
       core.setFailed('Coverage is lower than configured threshold 😭')
     }
   } catch (error) {
-    const message = JSON.stringify(error instanceof Error ? error.message : error)
-    core.setFailed(message)
+    core.setFailed(error instanceof Error ? error.message : String(error))
   }
 }
 
-run()
+void run()

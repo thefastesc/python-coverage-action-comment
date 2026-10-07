@@ -15,7 +15,7 @@ const mockUpdateComment = jest.fn()
 const mockAddRaw = jest.fn().mockReturnValue({write: jest.fn()})
 
 jest.mock('./client', () => ({
-  octokit: {
+  octokit: () => ({
     paginate: (...args: unknown[]) => mockPaginate(...args),
     rest: {
       issues: {
@@ -24,7 +24,7 @@ jest.mock('./client', () => ({
         updateComment: (...args: unknown[]) => mockUpdateComment(...args)
       }
     }
-  }
+  })
 }))
 
 jest.mock('@actions/core', () => ({
