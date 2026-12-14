@@ -27,7 +27,7 @@ jobs:
         run: pytest --cov-report xml:coverage.xml --cov=src
 
       - name: Post coverage comment
-        uses: thefastesc/python-coverage-action-comment@v3.5
+        uses: thefastesc/python-coverage-action-comment@v3
         with:
           coverageFile: coverage.xml
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -72,7 +72,7 @@ jobs:
         run: pytest --cov=src --cov-report xml:coverage.xml
 
       - name: Post coverage comment
-        uses: thefastesc/python-coverage-action-comment@v3.5
+        uses: thefastesc/python-coverage-action-comment@v3
         with:
           coverageFile: coverage.xml
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -128,7 +128,7 @@ jobs:
 
       - name: Post coverage comment
         if: github.event_name == 'pull_request'
-        uses: thefastesc/python-coverage-action-comment@v3.5
+        uses: thefastesc/python-coverage-action-comment@v3
         with:
           coverageFile: coverage.xml
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -151,7 +151,7 @@ A common pattern is to use both: `--cov-fail-under` as a hard floor on overall c
 
       - name: Post coverage comment
         if: github.event_name == 'pull_request'
-        uses: thefastesc/python-coverage-action-comment@v3.5
+        uses: thefastesc/python-coverage-action-comment@v3
         with:
           coverageFile: coverage.xml
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -165,7 +165,7 @@ For large matrices, consider setting `postComment: false` so each job only write
 
 ```yaml
       - name: Post coverage comment
-        uses: thefastesc/python-coverage-action-comment@v3.5
+        uses: thefastesc/python-coverage-action-comment@v3
         with:
           coverageFile: coverage.xml
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -181,7 +181,7 @@ strategy:
 
 steps:
   - name: Post coverage comment
-    uses: thefastesc/python-coverage-action-comment@v3.5
+    uses: thefastesc/python-coverage-action-comment@v3
     with:
       coverageFile: coverage.xml
       token: ${{ secrets.GITHUB_TOKEN }}
